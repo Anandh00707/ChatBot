@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Jarvis Chatbot</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        🤖 JARVIS AI CHATBOT
+    </div>
+
+    <div id="chatbox" class="chatbox"></div>
+
+    <div class="input-area">
+        <input id="userInput" type="text" placeholder="Type your message..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+</div>
+
+<script>
+function sendMessage() {
+    let input = document.getElementById("userInput");
+    let msg = input.value;
+
+    if(msg === "") return;
+
+    let chatbox = document.getElementById("chatbox");
+
+    chatbox.innerHTML += `
+        <div class="msg user">You: ${msg}</div>
+    `;
+
+    fetch("/get?msg=" + msg)
+        .then(res => res.text())
+        .then(data => {
+            chatbox.innerHTML += `
+                <div class="msg bot">Jarvis: ${data}</div>
+            `;
+            chatbox.scrollTop = chatbox.scrollHeight;
+        });
+
+    input.value = "";
+}
+</script>
+
+</body>
+</html>

@@ -1,23 +1,30 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Jarvis Chatbot</title>
+    <title>Jarvis Chat</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
 
-<div class="container">
+<div class="app">
 
-    <div class="header">
-        🤖 JARVIS AI CHATBOT
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>Jarvis</h2>
+        <p>AI Assistant</p>
     </div>
 
-    <div id="chatbox" class="chatbox"></div>
+    <!-- Main Chat Area -->
+    <div class="chat-area">
 
-    <div class="input-area">
-        <input id="userInput" type="text" placeholder="Type your message..." />
-        <button onclick="sendMessage()">Send</button>
+        <div id="chatbox" class="chatbox"></div>
+
+        <div class="input-area">
+            <input id="userInput" placeholder="Send a message..." />
+            <button onclick="sendMessage()">➤</button>
+        </div>
+
     </div>
 
 </div>
@@ -25,26 +32,51 @@
 <script>
 function sendMessage() {
     let input = document.getElementById("userInput");
-    let msg = input.value;
-
+    let msg = input.value.trim();
     if(msg === "") return;
 
     let chatbox = document.getElementById("chatbox");
 
+    // Show user message
     chatbox.innerHTML += `
-        <div class="msg user">You: ${msg}</div>
+        <div class="message user">${msg}</div>
     `;
 
+    input.value = "";
+
+    // Show typing indicator
+    let typingDiv = document.createElement("div");
+    typingDiv.className = "message bot typing";
+    typingDiv.innerHTML = "Jarvis is typing...";
+    chatbox.appendChild(typingDiv);
+    chatbox.scrollTop = chatbox.scrollHeight;
+
+    // Fetch response
     fetch("/get?msg=" + msg)
         .then(res => res.text())
         .then(data => {
-            chatbox.innerHTML += `
-                <div class="msg bot">Jarvis: ${data}</div>
-            `;
+
+            // Remove typing indicator
+            typingDiv.remove();
+
+            // Create empty bot message
+            let botDiv = document.createElement("div");
+            botDiv.className = "message bot";
+            chatbox.appendChild(botDiv);
+
+            // Typing effect
+            let i = 0;
+            function typeEffect() {
+                if (i < data.length) {
+                    botDiv.innerHTML += data.charAt(i);
+                    i++;
+                    setTimeout(typeEffect, 25); // speed
+                }
+            }
+
+            typeEffect();
             chatbox.scrollTop = chatbox.scrollHeight;
         });
-
-    input.value = "";
 }
 </script>
 
